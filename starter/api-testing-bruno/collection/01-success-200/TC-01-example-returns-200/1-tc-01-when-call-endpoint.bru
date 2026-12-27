@@ -1,0 +1,41 @@
+meta {
+  name: TC-01 When - call endpoint
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{base_url}}{{endpoint_path}}
+  body: none
+  auth: none
+}
+
+headers {
+  accept: application/json
+  authorization: Bearer {{token_valid}}
+}
+
+script:pre-request {
+  const env = k => { const v = bru.getEnvVar(k); return v === undefined || v === null ? '' : String(v).trim(); };
+  const blocked = [];
+  const need = (...keys) => keys.forEach(k => { if (!env(k)) blocked.push(k + ' is empty'); });
+  const needToken = k => { const n = 'CITA_' + k.toUpperCase(); if (!String(bru.getProcessEnv(n) || '').trim()) blocked.push(n + ' is empty in .env'); };
+  const needTrue = k => { if (env(k).toLowerCase() !== 'true') blocked.push(k + ' is not true (manual precondition not confirmed)'); };
+  const needAuth = () => { if (bru.getVar('auth_rejected') === 'true') blocked.push('preflight: the server rejected the token (401)'); };
+  
+  needToken('token_valid');
+  needAuth();
+  if (blocked.length) {
+    console.log('SKIPPED TC-01 When - call endpoint: BLOCKED: ' + blocked.join('; '));
+    bru.runner.skipRequest();
+    return;
+  }
+}
+
+tests {
+  test("Then the response must return HTTP 200", () => { expect(res.getStatus()).to.equal(200); });
+}
+
+docs {
+  See the TC-01 folder docs. Copy the same docs block here so the case reads on the request too.
+}

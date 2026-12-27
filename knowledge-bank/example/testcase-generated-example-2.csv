@@ -1,0 +1,195 @@
+Issue key;Summary;Cucumber Scenario;Description;Priority;Issue Type;Labels;Labels;Labels;Labels;Labels;Test Type;Test Repository Path
+;[API][CITA][Performance] Feature whitelist returns 200 with button statuses;"Given User has logged in with a valid retailer account
+When User calls GET /api/v1/setting/feature-whitelist
+Then the response must return HTTP 200 with the confirmation and resolution button statuses";"Note :
+- Check that both the confirmation and resolution button statuses are in the response.
+
+Example input :
+- GET https://cita.api.qa.src.id/api/v1/setting/feature-whitelist with header Authorization: Bearer RETAILER_TOKEN
+- Expected: HTTP 200 with confirmation and resolution button statuses.";High;Test;cita;manual;positive;;;Cucumber;API/Cita/Performance/Feature Whitelist
+;[API][CITA][Performance] Feature whitelist enables confirmation button for whitelisted retailer;"Given User has logged in with a retailer account whose territory is in the confirmation button whitelist
+When User calls GET /api/v1/setting/feature-whitelist
+Then the response must return HTTP 200 with the confirmation button status enabled";"Pre-Condition :
+- User has confirmed the feature master config is active.
+
+Note :
+- Downstream calls: config/get-by-names (bulk master config), source-query (customer territory), source-query (confirmation button whitelist).
+- Check the flag value, not only that the field exists.
+
+Example input :
+- Retailer A (territory in confirmation whitelist).
+- Expected: confirmation button status = enabled/true.";High;Test;cita;manual;positive;;;Cucumber;API/Cita/Performance/Feature Whitelist
+;[API][CITA][Performance] Feature whitelist disables confirmation button for non-whitelisted retailer;"Given User has logged in with a retailer account whose territory is not in the confirmation button whitelist
+When User calls GET /api/v1/setting/feature-whitelist
+Then the response must return HTTP 200 with the confirmation button status disabled";"Note :
+- Catches caching or query changes that return an enabled flag to a retailer who is not eligible.
+
+Example input :
+- Retailer B (territory not in confirmation whitelist).
+- Expected: confirmation button status = disabled/false.";High;Test;cita;manual;negative;;;Cucumber;API/Cita/Performance/Feature Whitelist
+;[API][CITA][Performance] Feature whitelist enables resolution button for whitelisted retailer;"Given User has logged in with a retailer account whose territory is in the resolution button whitelist
+When User calls GET /api/v1/setting/feature-whitelist
+Then the response must return HTTP 200 with the resolution button status enabled";"Note :
+- Downstream call: source-query (resolution button whitelist).
+
+Example input :
+- Retailer C (territory in resolution whitelist).
+- Expected: resolution button status = enabled/true.";High;Test;cita;manual;positive;;;Cucumber;API/Cita/Performance/Feature Whitelist
+;[API][CITA][Performance] Feature whitelist disables resolution button for non-whitelisted retailer;"Given User has logged in with a retailer account whose territory is in the confirmation whitelist but not in the resolution whitelist
+When User calls GET /api/v1/setting/feature-whitelist
+Then the response must return HTTP 200 with the confirmation button enabled and the resolution button disabled";"Note :
+- The two flags come from separate whitelist queries. This case checks they are evaluated independently.
+
+Example input :
+- Retailer D (territory in confirmation whitelist only).
+- Expected: confirmation = enabled, resolution = disabled.";High;Test;cita;manual;negative;;;Cucumber;API/Cita/Performance/Feature Whitelist
+;[API][CITA][Performance] Feature whitelist follows master config when feature is turned off;"Given User has logged in with a whitelisted retailer account and the feature master config has been set to inactive
+When User calls GET /api/v1/setting/feature-whitelist
+Then the response must return HTTP 200 with button statuses that follow the master config";"Pre-Condition :
+- User can change the feature master config value.
+- User has cleared the feature whitelist cache before the call.
+
+Note :
+- Downstream call: config/get-by-names (bulk master config by name).
+- Restore the master config value after the test.
+
+Example input :
+- Set the master config to inactive, clear the cache, call the endpoint with Retailer A token.
+- Expected: button statuses follow the inactive master config.";Medium;Test;cita;manual;positive;;;Cucumber;API/Cita/Performance/Feature Whitelist
+;[API][CITA][Performance] Feature whitelist returns 400 Bad Request for malformed request;"Given User has logged in with a valid retailer account
+When User calls GET /api/v1/setting/feature-whitelist with invalid query parameters
+Then the response must return HTTP 400 Bad Request";"
+Note :
+- Validation rules must stay the same.
+- Invalid input must not be cached or return a cached 200 response.
+
+Example input :
+- GET /api/v1/setting/feature-whitelist?name[]=INVALID
+- GET /api/v1/setting/feature-whitelist with an unsupported or malformed parameter value.
+- Expected: HTTP 400 with a validation message.";Medium;Test;cita;manual;negative;;;Cucumber;API/Cita/Performance/Feature Whitelist
+;[API][CITA][Performance] Feature whitelist returns 404 Not Found for invalid endpoint path;"Given User has logged in with a valid retailer account
+When User calls a misspelled or non-existent feature whitelist path
+Then the response must return HTTP 404 Not Found";"Note :
+- Confirms routing for the endpoint is unchanged.
+
+Example input :
+- GET https://cita.api.qa.src.id/api/v1/setting/feature-whitelists
+- GET https://cita.api.qa.src.id/api/v1/setting/feature-whitelist/unknown
+- Expected: HTTP 404.";Low;Test;cita;manual;negative;;;Cucumber;API/Cita/Performance/Feature Whitelist
+;[API][CITA][Performance] Feature whitelist returns 404 Not Found when retailer customer data does not exist;"Given User has logged in with a retailer account that has no customer territory data
+When User calls GET /api/v1/setting/feature-whitelist
+Then the response must return HTTP 404 Not Found";"Note :
+- Downstream call: source-query (customer territory) returns no data.
+- Confirm the expected status code with Dev. The response must not contain cached data from another retailer.
+
+Example input :
+- Call the endpoint with the token of a retailer with no territory mapping.
+- Expected: HTTP 404.";Medium;Test;cita;manual;negative;;;Cucumber;API/Cita/Performance/Feature Whitelist
+;[API][CITA][Performance] Feature whitelist returns 401 Unauthorized without token;"Given User has not logged in
+When User calls GET /api/v1/setting/feature-whitelist without an Authorization header
+Then the response must return HTTP 401 Unauthorized";"Note :
+- Authentication rules must stay the same.
+
+Example input :
+- GET https://cita.api.qa.src.id/api/v1/setting/feature-whitelist with no Authorization header.
+- Expected: HTTP 401, no confirmation or resolution status in the body.";High;Test;cita;manual;negative;;;Cucumber;API/Cita/Performance/Feature Whitelist
+;[API][CITA][Performance] Feature whitelist returns 401 Unauthorized with invalid or expired token;"Given User has an invalid, malformed, or expired token
+When User calls GET /api/v1/setting/feature-whitelist with that token
+Then the response must return HTTP 401 Unauthorized";"Note :
+- Test each token variant as a separate request.
+
+Example input :
+- Authorization: Bearer INVALID_TOKEN
+- Authorization: Bearer EXPIRED_TOKEN
+- Authorization: RETAILER_TOKEN (missing Bearer prefix)
+- Expected: HTTP 401 for each.";High;Test;cita;manual;negative;;;Cucumber;API/Cita/Performance/Feature Whitelist
+;[API][CITA][Performance] Feature whitelist does not serve cached data to unauthorized caller;"Given User has logged in and called GET /api/v1/setting/feature-whitelist so the response is cached
+When User who has not logged in calls the same endpoint
+Then the response must return HTTP 401 Unauthorized";"Pre-Condition :
+- User has confirmed caching is enabled for the feature whitelist.
+
+Note :
+- Caching is new for this endpoint. Authentication must run before the cache lookup.
+
+Example input :
+- Call the endpoint with Retailer A token (cache warmed).
+- Call the endpoint again with no token.
+- Expected: second call returns HTTP 401 with no whitelist data.";High;Test;cita;manual;negative;;;Cucumber;API/Cita/Performance/Feature Whitelist
+;[API][CITA][Performance] Feature whitelist returns consistent data from cache on repeated calls;"Given User has logged in with a valid retailer account and caching has been enabled
+When User calls GET /api/v1/setting/feature-whitelist repeatedly
+Then every response must return HTTP 200 with the same button statuses";"Pre-Condition :
+- User has cleared the cache before the first call.
+
+Note :
+- The first call populates the cache. Later calls should be served from cache.
+- Record response time for each call.
+
+Example input :
+- Call the endpoint 10 times with Retailer A token.
+- Expected: all 10 responses identical; calls 2 to 10 faster than call 1.";High;Test;cita;manual;positive;;;Cucumber;API/Cita/Performance/Feature Whitelist
+;[API][CITA][Performance] Feature whitelist returns disabled statuses to non-whitelisted user after whitelisted user is cached;"Given User A, who is whitelisted, has called GET /api/v1/setting/feature-whitelist so the response is cached
+When User B, who is not whitelisted, calls GET /api/v1/setting/feature-whitelist
+Then the response must return HTTP 200 with the confirmation and resolution button statuses disabled";"Pre-Condition :
+- User A has a retailer account whose territory is in both whitelists.
+- User B has a retailer account whose territory is in neither whitelist.
+- User has confirmed caching is enabled.
+
+Note :
+- The response depends on the user's territory. User B must not receive user A's cached statuses.
+
+Example input :
+- Call the endpoint with user A token, then with user B token.
+- Expected: user B gets confirmation = disabled, resolution = disabled.";High;Test;cita;manual;negative;;;Cucumber;API/Cita/Performance/Feature Whitelist
+;[API][CITA][Performance] Feature whitelist returns enabled statuses to whitelisted user after non-whitelisted user is cached;"Given User A, who is not whitelisted, has called GET /api/v1/setting/feature-whitelist so the response is cached
+When User B, who is whitelisted, calls GET /api/v1/setting/feature-whitelist
+Then the response must return HTTP 200 with the confirmation and resolution button statuses enabled";"Pre-Condition :
+- User A has a retailer account whose territory is in neither whitelist.
+- User B has a retailer account whose territory is in both whitelists.
+- User has confirmed caching is enabled.
+
+Note :
+- The response depends on the user's territory. User A must not receive user B's cached statuses.
+
+Example input :
+- Call the endpoint with user B token, then with user A token.
+- Expected: user A gets confirmation = enabled, resolution = enabled.";High;Test;cita;manual;positive;;;Cucumber;API/Cita/Performance/Feature Whitelist
+;[API][CITA][Performance] Feature whitelist returns updated status after whitelist change and cache expiry;"Given User has logged in with a retailer account whose territory has just been added to the confirmation whitelist
+When User calls GET /api/v1/setting/feature-whitelist after the cache expires
+Then the response must return the updated button status";"Pre-Condition :
+- User can change the whitelist data.
+- User has obtained the cache TTL or the cache invalidation method from Dev.
+
+Note :
+- Record how long the old value is served after the change; it must not exceed the agreed TTL.
+- Restore the whitelist data after the test.
+
+Example input :
+- Call with Retailer B token (disabled), add Retailer B territory to the confirmation whitelist, wait for TTL or clear cache, call again.
+- Expected: confirmation status changes to enabled after expiry.";High;Test;cita;manual;positive;;;Cucumber;API/Cita/Performance/Feature Whitelist
+;[API][CITA][Performance] Feature whitelist p95 response time is below 200 ms;"Given Users have logged in with valid retailer accounts
+When Users call GET /api/v1/setting/feature-whitelist under representative load
+Then the p95 response time must be below 200 ms";"Pre-Condition :
+- User has set up a load test tool.
+- User has recorded the current New Relic metrics (prod, last 24h): avg 2,341 ms, p95 8,750 ms, max 300,039 ms.
+
+Note :
+- Target from description.md: p95 < 200 ms.
+- Record avg, p95, and max.
+- Attach the New Relic distributed trace (DB segment vs external calls) as evidence.
+
+Example input :
+- Run sustained load at production call volume (~42K calls/24h, scaled to peak rate).
+- Expected: p95 < 200 ms.";High;Test;cita;manual;positive;;;Cucumber;API/Cita/Performance/Feature Whitelist
+;[API][CITA][Performance] Feature whitelist has no requests hitting the 300 s timeout;"Given Users have logged in with valid retailer accounts
+When Users call GET /api/v1/setting/feature-whitelist under representative and peak load
+Then no request must reach the 300 s timeout";"Pre-Condition :
+- User has set up a load test tool.
+- User can read the transaction max duration in New Relic after the run.
+
+Note :
+- No transactions hitting the 300 s timeout.
+- Include a cold-cache run, because a cache miss runs the full query.
+
+Example input :
+- Run load with cache cleared at the start, then at steady state.
+- Expected: max response time far below 300 s, zero timeouts, negligible error rate.";High;Test;cita;manual;positive;;;Cucumber;API/Cita/Performance/Feature Whitelist

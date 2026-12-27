@@ -1,0 +1,5 @@
+{"key": "CDE-96944", "env": "DEV", "title": "<Xray Summary without tags>",
+ "lines": ["DEV · https://order.dev.src.id · Test Execution CDE-103562 · Playwright (Edge, 412x915) · <date>", "<who did what>"],
+ "checks": [["Then ... : value seen", true], ["And ... : value seen", false], ["And ... : cannot be checked because ...", null]],
+ "shots": [["CDE-96944-DEV-1-before.png", "1. Before"], ["CDE-96944-DEV-2-result.png", "2. Result"]],
+ "json": [["CDE-96944-DEV-db-storeB-before.json", "DB: Store B before"], ["CDE-96944-DEV-precheck.json", "API: pre-check response"]]}

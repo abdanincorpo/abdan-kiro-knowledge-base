@@ -1,0 +1,20 @@
+meta {
+  name: TC-02 Example returns 401 without token
+  seq: 2
+}
+
+docs {
+  # TC-02 Example returns 401 without token
+  - **Summary:** [API][CITA][Unauthorized] Example returns 401 without token
+  - **Priority:** High
+  - **Labels:** cita, api, manual, negative
+  - **Test Repository Path:** API/Cita/Example
+  ## Cucumber Scenario
+  ```gherkin
+  Given User has not logged in
+  When User calls GET /api/v1/REPLACE_ME without an Authorization header
+  Then the response must return HTTP 401 Unauthorized
+  ```
+  ## Description
+  Replace this with the Description cell of the CSV row.
+}

@@ -1,0 +1,28 @@
+meta {
+  name: 00 Preflight - token accepted
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{base_url}}{{endpoint_path}}
+  body: none
+  auth: none
+}
+
+headers {
+  accept: application/json
+  authorization: Bearer {{token_valid}}
+}
+
+script:post-response {
+  // A rejected token must not turn into many misleading failures.
+  // Every request that sends a token calls needAuth() and skips when this is set.
+  bru.setVar('auth_rejected', res.getStatus() === 401 ? 'true' : 'false');
+}
+
+tests {
+  test("Preflight: the server accepts token_valid (not HTTP 401)", () => {
+    expect(res.getStatus(), '[auth] token rejected: get a fresh token for this environment').to.not.equal(401);
+  });
+}

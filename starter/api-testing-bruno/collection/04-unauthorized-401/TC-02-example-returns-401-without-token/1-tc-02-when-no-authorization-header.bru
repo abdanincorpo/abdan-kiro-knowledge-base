@@ -1,0 +1,23 @@
+meta {
+  name: TC-02 When - no Authorization header
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{base_url}}{{endpoint_path}}
+  body: none
+  auth: none
+}
+
+headers {
+  accept: application/json
+}
+
+tests {
+  test("Then the response must return HTTP 401 Unauthorized", () => { expect(res.getStatus()).to.equal(401); });
+}
+
+docs {
+  See the TC-02 folder docs. Copy the same docs block here so the case reads on the request too.
+}

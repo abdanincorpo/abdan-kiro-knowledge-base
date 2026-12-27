@@ -1,0 +1,6 @@
+{
+  "version": "1",
+  "name": "TICKET-ID Endpoint - Test Cases",
+  "type": "collection",
+  "ignore": ["node_modules", ".git"]
+}

@@ -1,0 +1,14 @@
+{
+  "servers": {
+    "codegraph": {
+      "type": "stdio",
+      "command": "codegraph",
+      "args": [
+        "serve",
+        "--mcp",
+        "--path",
+        "/Users/ahafidz/Documents/b2b-cita-qa/abdan-kiro-knowledge-base/codegraph"
+      ]
+    }
+  }
+}

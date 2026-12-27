@@ -1,0 +1,26 @@
+{
+  "name": "cde-83165-cita-perf-tests",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CITA performance-improvement API test suite (CDE-83165). Each unit scenario is a single function.",
+  "type": "module",
+  "engines": {
+    "node": ">=18.17"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "tsx src/main.ts",
+    "test:success": "tsx src/main.ts --tag success",
+    "test:bad-request": "tsx src/main.ts --tag bad-request",
+    "test:404": "tsx src/main.ts --tag not-found",
+    "test:unauthorized": "tsx src/main.ts --tag unauthorized",
+    "test:performance": "tsx src/main.ts --tag performance",
+    "check:trace": "tsx src/checkTrace.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.9.0",
+    "exceljs": "^4.4.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "playwright": {
+      "command": "npx",
+      "args": ["@playwright/mcp@latest", "--browser", "msedge", "--viewport-size", "412,915"],
+      "env": { "PATH": "/Users/ahafidz/.nvm/versions/node/v20.20.2/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin" },
+      "disabled": false
+    }
+  }
+}

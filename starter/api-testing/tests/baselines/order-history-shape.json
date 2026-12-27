@@ -1,0 +1,118 @@
+{
+  "capturedAt": "2026-11-11T02:58:41.556Z",
+  "baseUrl": "https://cita.api.qa.src.id",
+  "shape": {
+    "api_version": [
+      "string"
+    ],
+    "memory_usage": [
+      "string"
+    ],
+    "elapse_time": [
+      "string"
+    ],
+    "lang": [
+      "string"
+    ],
+    "code": [
+      "number"
+    ],
+    "error": [
+      "object"
+    ],
+    "metadata": [
+      "object"
+    ],
+    "data": [
+      "array"
+    ],
+    "data[]": [
+      "object"
+    ],
+    "data[].id": [
+      "number"
+    ],
+    "data[].uuid": [
+      "string"
+    ],
+    "data[].invoice_number": [
+      "string"
+    ],
+    "data[].status": [
+      "string"
+    ],
+    "data[].order_date": [
+      "string"
+    ],
+    "data[].updated_at": [
+      "string"
+    ],
+    "data[].shipping_type": [
+      "string"
+    ],
+    "data[].order_from": [
+      "string"
+    ],
+    "data[].confirmed": [
+      "null",
+      "string"
+    ],
+    "data[].coin_discount": [
+      "number"
+    ],
+    "data[].grand_total": [
+      "number"
+    ],
+    "data[].totalPrice": [
+      "number"
+    ],
+    "data[].product": [
+      "array"
+    ],
+    "data[].product[]": [
+      "object"
+    ],
+    "data[].product[].id": [
+      "number"
+    ],
+    "data[].product[].order_id": [
+      "number"
+    ],
+    "data[].product[].sku_id": [
+      "string"
+    ],
+    "data[].product[].name": [
+      "string"
+    ],
+    "data[].product[].image": [
+      "string"
+    ],
+    "data[].product[].packaging": [
+      "string"
+    ],
+    "data[].product[].price": [
+      "number"
+    ],
+    "data[].product[].amount": [
+      "number"
+    ],
+    "data[].delivery_type": [
+      "string"
+    ],
+    "data[].star": [
+      "number"
+    ],
+    "data[].experience": [
+      "array"
+    ],
+    "data[].comment": [
+      "string"
+    ],
+    "data[].supplier": [
+      "string"
+    ],
+    "data[].eligible": [
+      "object"
+    ]
+  }
+}

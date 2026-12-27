@@ -1,0 +1,105 @@
+Issue key;Summary;Cucumber Scenario;Description;Priority;Issue Type;Labels;Labels;Labels;Labels;Labels;Test Type;Test Repository Path
+;[API][CITA][Success] GET order_history returns 200 with the order list in unchanged structure;"Given an authenticated CITA retailer with a valid token
+When the client sends GET /api/v1/order_history
+Then the API returns HTTP 200
+And the response contains the retailer order history list in the existing structure";"Pre-Condition :- The retailer has existing orders.
+Note :- List endpoint only; /order_history/:orderId belongs to CDE-83058. The existing structure is the response captured before the fix, so capture it before the fix is deployed and compare field names and types.";High;Test;cita;performance;manual;positive;;Cucumber;API/Cita/Performance/Order History
+;[API][CITA][Success] GET order_history returns 200 with the type query parameter used by the frontend;"Given an authenticated CITA retailer with a valid token
+When the client sends GET /api/v1/order_history with type ID CITA Web
+Then the API returns HTTP 200
+And the response contains the retailer order history list";"Pre-Condition :- The retailer has existing orders.
+Note :- The PRD frontend mapping shows the web client calling order history with type=ID+CITA+Web. Compare the list with the call that has no type parameter.
+Example input :- GET /api/v1/order_history?type=ID+CITA+Web";High;Test;cita;performance;manual;positive;;Cucumber;API/Cita/Performance/Order History
+;[API][CITA][Success] GET order_history preserves all order fields;"Given an authenticated CITA retailer with a valid token
+When GET /api/v1/order_history is called
+Then each order in the list includes order data, eligibility, products, ratings and coin discount fields";"Pre-Condition :- The retailer has at least one order.
+Note :- The list merges several sources (PRD sequence diagram 9), so a query change can silently drop one. Field names seen on QA:
+- order data: id, uuid, invoice_number, status, order_date, updated_at, shipping_type, order_from, confirmed, grand_total, totalPrice, delivery_type, supplier
+- eligibility: eligible
+- products: product
+- ratings: star, experience, comment
+- coin discount: coin_discount";High;Test;cita;performance;manual;positive;;Cucumber;API/Cita/Performance/Order History
+;[API][CITA][Success] GET order_history returns only the authenticated retailer orders;"Given an authenticated CITA retailer with a valid token
+When GET /api/v1/order_history is called
+Then every returned order belongs to the authenticated retailer";"Pre-Condition :- The full list of orders owned by the retailer is known from another source, such as the database.
+Note :- A changed index or WHERE clause is the usual way to leak or drop rows. The order on QA has no retailer field (it has supplier), so compare the returned orders with the known list: nothing extra, nothing missing.";High;Test;cita;performance;manual;positive;;Cucumber;API/Cita/Performance/Order History
+;[API][CITA][Success] GET order_history returns an empty list for a retailer with no orders;"Given an authenticated CITA retailer with a valid token and no order history
+When GET /api/v1/order_history is called
+Then the API returns HTTP 200 with an empty list";"Note :- An empty history must be a normal success response, not an error or a null body. This is a common break after a query refactor.";Medium;Test;cita;performance;manual;positive;;Cucumber;API/Cita/Performance/Order History
+;[API][CITA][Success] GET order_history pagination is backward compatible when introduced;"Given the latency fix introduces pagination on the list
+When GET /api/v1/order_history is called with pagination parameters
+Then the API returns a bounded page of orders
+And the default call without pagination preserves the previous behavior";"Note :- Pagination is optional: the scope allows an index, pagination or a query refactor. If the fix does not add pagination, mark this case Not Applicable. Parameter names below are examples; use the names the developer implemented.
+Example input :- GET /api/v1/order_history?limit=20&offset=0";Medium;Test;cita;performance;manual;positive;;Cucumber;API/Cita/Performance/Order History
+;[API][CITA][Success] GET order_history p95 response time meets the target;"Given an authenticated CITA retailer with a valid token
+When GET /api/v1/order_history is called repeatedly under a representative sample
+Then the p95 response time is at or below 200 ms or the agreed interim target";"Note :- Baseline from New Relic (prod, 24h): p95 6,625 ms, about 33x the 200 ms NFR. Use the interim target only if the endpoint is downstream-bound and the target is agreed. Expected to fail until the fix ships.
+Example input :- 1 warm-up call (not counted), then 30 consecutive calls; take the p95 by nearest rank.";High;Test;cita;performance;manual;positive;;Cucumber;API/Cita/Performance/Order History
+;[API][CITA][Success] GET order_history average response time improves versus baseline;"Given a captured pre-optimization baseline of the average response time
+When GET /api/v1/order_history is sampled after the fix
+Then the average response time is lower than the baseline";"Note :- Baseline from New Relic (prod, 24h): average 1,339 ms. Prod and QA differ, so a baseline captured on QA before the fix compares more fairly. Use the same sample size before and after.";Medium;Test;cita;performance;manual;positive;;Cucumber;API/Cita/Performance/Order History
+;[API][CITA][Success] GET order_history never hits the 300s hard timeout;"Given an authenticated CITA retailer with a valid token
+When GET /api/v1/order_history is sampled repeatedly
+Then no request is aborted by the timeout
+And the max response time stays well below the 300 s server ceiling";"Note :- New Relic max was 300,038 ms, which is the hard timeout. Judge the maximum of the samples, not only the p95. Treat any request above 240 s (80% of the ceiling) as failed.";High;Test;cita;performance;manual;positive;;Cucumber;API/Cita/Performance/Order History
+;[API][CITA][Success] GET order_history p95 stays stable across consecutive batches;"Given an authenticated CITA retailer with a valid token
+When GET /api/v1/order_history is sampled across multiple consecutive batches
+Then the p95 remains within the target in every batch";"Note :- One good sample can be luck; the 300 s max in New Relic shows the tail is unstable today.
+Example input :- 3 consecutive batches of 10 calls; compare the p95 of each batch with the target.";Low;Test;cita;performance;manual;positive;;Cucumber;API/Cita/Performance/Order History
+;[API][CITA][Success] GET order_history root cause latency breakdown is documented;"Given the investigation of GET /api/v1/order_history latency
+When the New Relic distributed trace for the transaction is reviewed
+Then a DB segment time versus external call breakdown is documented and attached to the ticket";"Pre-Condition :- Access to New Relic APM distributed tracing for cita-backend-api-prd.
+Note :- Evidence check, not an API call. Attach the trace export or a screenshot to the ticket; the reviewer confirms it shows DB time versus external call time for this transaction.";Medium;Test;cita;performance;manual;positive;;Cucumber;API/Cita/Performance/Order History
+;[API][CITA][Success] GET order_history has no error-rate regression after the fix;"Given the optimization has been deployed
+When GET /api/v1/order_history is exercised with valid requests over a representative sample
+Then the error rate does not increase compared with the pre-optimization baseline";"Note :- Baseline from New Relic (prod, 24h): error rate 0.03%. A short sample can only show zero errors, so also compare the New Relic error rate of this endpoint for the 24 hours after deployment with 0.03%.";High;Test;cita;performance;manual;positive;;Cucumber;API/Cita/Performance/Order History
+;[API][CITA][Bad Request] GET order_history rejects an invalid type query parameter;"Given an authenticated CITA retailer with a valid token
+When the client sends GET /api/v1/order_history with an unsupported type value
+Then the API returns HTTP 400
+And the response contains an error message in the standard error envelope";"Note :- The PRD does not document the error message: record the actual message on the first run and keep it as the expected value. Observed on QA: an unknown type currently returns 200 with the full list, so the type parameter looks unvalidated. Confirm with the developer whether it should be rejected, then align the expected result.
+Example input :- GET /api/v1/order_history?type=INVALID_TYPE";Medium;Test;cita;performance;manual;negative;;Cucumber;API/Cita/Performance/Order History
+;[API][CITA][Bad Request] GET order_history rejects non-numeric pagination values;"Given an authenticated CITA retailer with a valid token
+When the client sends GET /api/v1/order_history with non-numeric limit and offset values
+Then the API returns HTTP 400
+And the response contains a validation error message";"Pre-Condition :- The endpoint has pagination parameters; otherwise mark this case Not Applicable.
+Note :- Invalid values must be rejected instead of being ignored. Parameter names are examples; use the names the developer implemented.
+Example input :- GET /api/v1/order_history?limit=abc&offset=xyz";Medium;Test;cita;performance;manual;negative;;Cucumber;API/Cita/Performance/Order History
+;[API][CITA][Bad Request] GET order_history rejects out-of-range pagination values;"Given an authenticated CITA retailer with a valid token
+When the client sends GET /api/v1/order_history with a negative offset or a limit above the allowed maximum
+Then the API returns HTTP 400 or caps the page size to the allowed maximum";"Pre-Condition :- The endpoint has pagination parameters; otherwise mark this case Not Applicable.
+Note :- A very large limit would bring back the unbounded list query behind the latency problem. Confirm the maximum page size with the developer.
+Example input :- GET /api/v1/order_history?limit=100000&offset=-1";Medium;Test;cita;performance;manual;negative;;Cucumber;API/Cita/Performance/Order History
+;[API][CITA][Bad Request] GET order_history returns the bad request response quickly;"Given an authenticated CITA retailer with a valid token
+When the client sends GET /api/v1/order_history with an invalid parameter
+Then the API returns HTTP 400 within the latency target
+And no order list query is executed";"Pre-Condition :- An invalid input that the API rejects with 400 (see the invalid type case; on QA it returns 200 today, so this case cannot pass until that is settled).
+Note :- Validation should reject the request before the heavy list query runs, so a bad request cannot add database load or hang. The query itself cannot be seen from the API; use a fast response as evidence and confirm in the New Relic trace if needed.
+Example input :- GET /api/v1/order_history?type=INVALID_TYPE, 5 calls; compare the median time with 200 ms.";Low;Test;cita;performance;manual;negative;;Cucumber;API/Cita/Performance/Order History
+;[API][CITA][404] GET order_history with a misspelled path returns 404;"Given an authenticated CITA retailer with a valid token
+When the client sends GET /api/v1/order-history with a hyphen instead of an underscore
+Then the API returns HTTP 404 with the Page not found message";"Note :- Unknown routes must return the standard 404 envelope. Verified on QA: message Page not found! (with the exclamation mark).";Medium;Test;cita;performance;manual;negative;;Cucumber;API/Cita/Performance/Order History
+;[API][CITA][404] order_history called with an unsupported HTTP method returns 404;"Given an authenticated CITA retailer with a valid token
+When the client sends POST /api/v1/order_history
+Then the API returns HTTP 404 with the Page not found message";"Note :- The list endpoint is GET only. Verified on QA: an unsupported method returns 404, not 405, with the message Page not found!";Low;Test;cita;performance;manual;negative;;Cucumber;API/Cita/Performance/Order History
+;[API][CITA][404] GET order_history with an unknown nested path returns 404;"Given an authenticated CITA retailer with a valid token
+When the client sends GET /api/v1/order_history with extra unknown path segments
+Then the API returns HTTP 404 with the Page not found message";"Note :- Extra path segments must not fall through to the list handler. /order_history/:orderId belongs to CDE-83058, so use segments that are not an order id. Verified on QA: Page not found!
+Example input :- GET /api/v1/order_history/unknown/segment";Low;Test;cita;performance;manual;negative;;Cucumber;API/Cita/Performance/Order History
+;[API][CITA][Unauthorized] GET order_history without an Authorization header returns 401;"Given no authentication token is provided
+When the client sends GET /api/v1/order_history without an Authorization header
+Then the API returns HTTP 401 with an unauthorized message";"Note :- Authentication must stay enforced after the fix. Verified on QA: message Tidak ada otorisasi.";High;Test;cita;performance;manual;negative;;Cucumber;API/Cita/Performance/Order History
+;[API][CITA][Unauthorized] GET order_history with an expired token returns 401;"Given a CITA token whose expiry time has passed
+When the client sends GET /api/v1/order_history with the expired token
+Then the API returns HTTP 401 with an unauthorized message";"Note :- Do not edit the exp claim of a valid token: that breaks the signature and tests the tampered case instead. Use a real token that has expired, for example from an earlier session. The message for an expired token is not documented; record it on the first run.";High;Test;cita;performance;manual;negative;;Cucumber;API/Cita/Performance/Order History
+;[API][CITA][Unauthorized] GET order_history with a tampered or invalid token returns 401;"Given a CITA token with an invalid signature or malformed structure
+When the client sends GET /api/v1/order_history with that token
+Then the API returns HTTP 401 with an unauthorized message";"Pre-Condition :- A working token to modify. If the server already rejects the token, this case proves nothing.
+Note :- Test both: a valid token with one character of the signature changed, and a malformed value such as invalid.token.value. Change a character in the middle of the signature, not the last one: the last base64 character can carry unused bits and may still decode to the same signature.";High;Test;cita;performance;manual;negative;;Cucumber;API/Cita/Performance/Order History
+;[API][CITA][Unauthorized] GET order_history with a token missing the Bearer scheme returns 401;"Given a valid CITA token sent without the Bearer prefix
+When the client sends GET /api/v1/order_history with the raw token in the Authorization header
+Then the API returns HTTP 401 with an unauthorized message";"Note :- Observed on QA: the API returns 200 for the raw token without the Bearer prefix, so this case fails today. If that is by design, record it as current behavior and change the expected result to 200.";Low;Test;cita;performance;manual;negative;;Cucumber;API/Cita/Performance/Order History
+;[API][CITA][Unauthorized] GET order_history returns the unauthorized response quickly;"Given no valid authentication token
+When the client sends GET /api/v1/order_history
+Then the API returns HTTP 401 within the latency target
+And no order list query is executed";"Note :- Authentication should be rejected before the list query runs, so unauthenticated traffic adds no database load. The query cannot be seen from the API; use a fast response as evidence.
+Example input :- GET /api/v1/order_history without the Authorization header, 5 calls; compare the median time with 200 ms.";Low;Test;cita;performance;manual;negative;;Cucumber;API/Cita/Performance/Order History

@@ -1,0 +1,20 @@
+meta {
+  name: TC-01 Example returns 200
+  seq: 1
+}
+
+docs {
+  # TC-01 Example returns 200
+  - **Summary:** [API][CITA][Success] Example returns 200
+  - **Priority:** High
+  - **Labels:** cita, api, manual, positive
+  - **Test Repository Path:** API/Cita/Example
+  ## Cucumber Scenario
+  ```gherkin
+  Given User has logged in with a valid retailer account
+  When User calls GET /api/v1/REPLACE_ME
+  Then the response must return HTTP 200
+  ```
+  ## Description
+  Replace this with the Description cell of the CSV row.
+}
